@@ -1,0 +1,26 @@
+# Delivered archive; its contents are in tests/tcp, first commit
+/parallax-milestone-1.zip
+
+# Evidence and captures stay outside Git
+/evidence/
+*.jsonl
+*.pcap
+
+# Credentials
+.env*
+*.pem
+*.key
+*api-key*
+id_*
+*ed25519*
+
+__pycache__/
+
+# Rust agent build outputs
+/agent/target/
+
+# Node
+node_modules/
+
+# Unpacked PostgreSQL regression dependencies
+/pg/

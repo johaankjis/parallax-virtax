@@ -1,0 +1,30 @@
+[package]
+name = "parallax-agent"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+
+[features]
+guest-service = ["dep:bytes", "dep:prost", "dep:tokio", "dep:tokio-stream", "dep:tonic", "dep:tonic-build"]
+[dependencies]
+bytes = { version = "=1.12.2", optional = true }
+aya = "=0.13.1"
+serde = { version = "=1.0.219", features = ["derive"] }
+serde_json = "=1.0.140"
+libc = "=0.2.172"
+
+prost = { version = "=0.13.5", optional = true }
+tokio = { version = "=1.47.1", features = ["macros", "rt", "net", "signal"], optional = true }
+tokio-stream = { version = "=0.1.17", features = ["net"], optional = true }
+tonic = { version = "=0.12.3", optional = true }
+
+[build-dependencies]
+tonic-build = { version = "=0.12.3", default-features = false, features = ["transport"], optional = true }
+
+[profile.release]
+strip = true
+
+[dev-dependencies]
+hyper-util = "=0.1.21"
+tower = { version = "=0.4.13", features = ["util"] }
+aya-obj = "=0.2.1"

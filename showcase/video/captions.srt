@@ -1,0 +1,159 @@
+1
+00:00:00,600 --> 00:00:02,800
+This is Parallax.
+
+2
+00:00:02,900 --> 00:00:05,700
+Branching source code is easy.
+
+3
+00:00:05,800 --> 00:00:09,500
+Reproducing a live distributed system is much harder:
+
+4
+00:00:09,600 --> 00:00:15,300
+its machines, their memory, and the TCP connections already open between them.
+
+5
+00:00:15,400 --> 00:00:19,900
+Take this one: four Virtax microVMs, running PostgreSQL.
+
+6
+00:00:20,000 --> 00:00:24,900
+A primary, two replicas, and a client that keeps writing.
+
+7
+00:00:25,000 --> 00:00:29,200
+Four TCP connections are already open between them.
+
+8
+00:00:29,300 --> 00:00:33,200
+Parallax forks the whole group, together.
+
+9
+00:00:33,300 --> 00:00:38,200
+This is a genuine live session, rendered from its timed log.
+
+10
+00:00:38,300 --> 00:00:41,400
+PostgreSQL lists its open connections.
+
+11
+00:00:41,500 --> 00:00:44,100
+One command forks the group.
+
+12
+00:00:44,200 --> 00:00:47,800
+This wait is the real one.
+
+13
+00:00:47,900 --> 00:00:53,000
+Up in 4.7 seconds. Originals paused for 0.8.
+
+14
+00:00:53,100 --> 00:00:57,300
+The first fork paused them for 4.7.
+
+15
+00:00:57,400 --> 00:01:00,500
+Now the same question, to the fork.
+
+16
+00:01:00,600 --> 00:01:05,200
+The same processes, the same ports, the same start times.
+
+17
+00:01:05,300 --> 00:01:10,200
+Nobody reconnected. These TCP connections were open before the fork,
+
+18
+00:01:10,300 --> 00:01:15,300
+and both copies keep using them, on separate networks.
+
+19
+00:01:15,400 --> 00:01:21,100
+Now something destructive: we drop a table in the fork.
+
+20
+00:01:21,200 --> 00:01:25,127
+In the fork, it is gone.
+
+21
+00:01:25,600 --> 00:01:30,500
+In the original, all fifty rows are still there,
+
+22
+00:01:30,600 --> 00:01:34,300
+and its client is still writing.
+
+23
+00:01:34,400 --> 00:01:38,327
+Two histories, from one starting point.
+
+24
+00:01:39,400 --> 00:01:42,700
+The fork has a network of its own.
+
+25
+00:01:42,800 --> 00:01:46,300
+Its client reaches its own primary,
+
+26
+00:01:46,400 --> 00:01:50,200
+but gets no answer from the original.
+
+27
+00:01:50,300 --> 00:01:54,300
+Slowed down: Parallax pauses the entire group,
+
+28
+00:01:54,400 --> 00:01:59,900
+captures the machines while they are paused, and resumes the originals.
+
+29
+00:02:00,000 --> 00:02:06,200
+Virtax supplies the machine primitives: pause, capture, restore, and guest service lifecycle.
+
+30
+00:02:06,300 --> 00:02:10,100
+Our TypeScript coordinator orchestrates the connected group.
+
+31
+00:02:10,200 --> 00:02:14,800
+In the fork, our Rust agent and eBPF classifiers translate
+
+32
+00:02:14,900 --> 00:02:20,100
+inherited internal IPv4 TCP connections to the new addresses.
+
+33
+00:02:20,200 --> 00:02:23,300
+PostgreSQL itself is not modified.
+
+34
+00:02:23,400 --> 00:02:27,500
+Separately, we forked it live twenty times in a row.
+
+35
+00:02:27,600 --> 00:02:31,000
+All twenty passed, with fourteen mandatory checks each.
+
+36
+00:02:31,100 --> 00:02:33,700
+Median pause: 880 milliseconds.
+
+37
+00:02:33,800 --> 00:02:37,400
+Median verified fork: 9.38 seconds.
+
+38
+00:02:37,500 --> 00:02:41,300
+The first was slower. All ran under nested virtualization.
+
+39
+00:02:41,400 --> 00:02:46,691
+One command removes the fork. The original carries on.
+
+40
+00:02:49,400 --> 00:02:54,236
+Parallax. Fork your infrastructure, not just your code.

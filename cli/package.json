@@ -1,0 +1,16 @@
+{
+  "name": "parallax",
+  "version": "0.1.0",
+  "description": "Forks a group of Virtax machines together with the TCP connections between them.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "bin": { "parallax": "src/main.ts" },
+  "scripts": {
+    "check": "tsc -p tsconfig.json",
+    "test": "node --test \"test/unit/*.test.ts\" \"test/live/*.test.ts\" \"../bench/*.test.ts\" ../demo/postgres/record.test.ts && node test/harness/run.ts",
+    "test:postgres": "node --test \"../demo/postgres/*.test.ts\""
+  },
+  "dependencies": { "virtax": "0.1.19" },
+  "devDependencies": { "@types/node": "24.19.5", "typescript": "7.1.2" }
+}

@@ -1,0 +1,9 @@
+# Stand-ins for the commands of terminal.sh, to try take.mjs without a cluster. Every answer is made up.
+CONNECTIONS=c ROWS=r TABLE=t; F=$(mktemp -u); N=100
+conn() { printf ' application_name | pid | client_port |         backend_start\n------------------+-----+-------------+-------------------------------\n parallax-idle    |  58 |       51422 | 2026-12-29 00:00:51.104512+00\n parallax-writer  |  57 |       51408 | 2026-12-29 00:00:51.101200+00\n pg-2             |  52 |       39034 | 2026-12-29 00:00:49.532113+00\n pg-3             |  51 |       58012 | 2026-12-29 00:00:49.530871+00\n\n'; }
+count() { printf ' rows |  %s\n------+-------\n   50 | %s\n\n' "$1" "$2"; }
+original() { sleep 1.6; case "$1" in c) conn;; t) count amount 1275.00;; r) N=$((N+40)); printf ' rows | last\n------+------\n  %s |  %s\n\n' $N $N;; esac; }
+fork() { sleep 1.6; case "$1" in c) conn;; t) printf 'ERROR:  relation "sacrificial_data" does not exist\nLINE 1: SELECT count(*) AS rows, sum(amount) AS amount FROM sacrific...\n                                                            ^\n' >&2; return 1;; *) echo "DROP TABLE";; esac; }
+parallax() { case $1 in fork) sleep 6.3; printf 'fork try-migration of pg is up after 4.7 s: 4 machines, 4 connections between them. The originals were paused 0.9 s.\n  pg-1  mch_00000000000000000001  10.70.0.7\n  pg-2  mch_00000000000000000002  10.70.0.6\n  pg-3  mch_00000000000000000003  10.70.0.5\n  client  mch_00000000000000000004  10.70.0.4\n';; remove) sleep 2.8; echo "op-0000000000000000: removed"; for i in machine-client machine-pg-3 machine-pg-2 machine-pg-1 disk-pg-2-boot disk-client-boot disk-pg-3-boot disk-pg-1-boot point-client point-pg-1 point-pg-3 point-pg-2 network; do echo "  removed $i"; done;; esac; }
+reach() { sleep 1.6; if [ $1 = fork ]; then echo "fork's client -> fork's $2, port 5432: connected"; else sleep 2; echo "fork's client -> original's $2, port 5432: no answer in 2 s"; return 124; fi; }
+PS1='$ '; clear
